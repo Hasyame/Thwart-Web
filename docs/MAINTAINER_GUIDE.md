@@ -28,7 +28,7 @@ here.
 
 | path | what |
 |---|---|
-| `web/` | The site: Vite 7 + Svelte 5 (runes) + TypeScript (strict, no `any`), Dexie (IndexedDB). Static output, PWA with a hand-written service worker. |
+| `web/` | The site: Vite 8 + Svelte 5 (runes) + TypeScript (strict, no `any`), Dexie (IndexedDB). Static output, PWA with a hand-written service worker. |
 | `server/` | The account + sync API: Go 1.25, single binary, one SQLite file (`modernc.org/sqlite`, pure Go, no cgo needed except for `-race`). |
 | `deploy/` | Everything that runs on the VPS: nginx configs, systemd units and timers, the release/update/backup scripts, hardening script, fail2ban jail, a live probe. These are **references**; the host's live copies are hand-carried (see §5). |
 | `docs/deployment.md` | The operator's guide to the VPS, including the release handshake and backup timer. |
@@ -129,7 +129,7 @@ forward-only. nginx proxies `/api/` → `127.0.0.1:8787` and strips the prefix.
 
 ## 2. Development environment
 
-- **Node** ≥ 20.19 (Vite 7); CI uses Node 24. **Go** 1.25 (`server/go.mod`).
+- **Node** ≥ 20.19 or ≥ 22.12 (Vite 8); CI uses Node 24. **Go** 1.27.3 (`server/go.mod`).
   Package manager: npm with `web/package-lock.json` (`npm ci` in CI).
 - Windows is a first-class dev platform (the author works there;
   `.gitattributes` forces LF).

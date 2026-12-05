@@ -220,7 +220,7 @@ deliberate: an account must never become a place data goes and cannot leave.
 
 ## Running the web app
 
-Needs Node 20.19 or later, which is what Vite 7 asks for; CI builds on 24.
+Needs Node 20.19+ or 22.12+, which is what Vite 8 asks for; CI builds on 24.
 Nothing else — no database, no server, no Docker. It is a static site, so it
 runs the same on Windows as anywhere.
 

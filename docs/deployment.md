@@ -34,7 +34,7 @@ only reads.
 
 ## 2. Node
 
-The build needs Node 20 or later. Debian's own package is usually older, so
+The build needs Node 20.19+ or 22.12+ (Vite 8). Debian's own package is usually older, so
 take it from NodeSource:
 
 ```bash
