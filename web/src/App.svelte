@@ -29,6 +29,8 @@
   const CampaignsPage = lazy(() => import('./components/CampaignsPage.svelte'));
   const AccountPage = lazy(() => import('./components/AccountPage.svelte'));
   const BggPage = lazy(() => import('./components/BggPage.svelte'));
+  // Not warmed with the others: almost nobody will ever open it.
+  const AdminPage = lazy(() => import('./components/AdminPage.svelte'));
   const VerifyPage = lazy(() => import('./components/VerifyPage.svelte'));
   const HistoryPage = lazy(() => import('./components/HistoryPage.svelte'));
   const RulesPage = lazy(() => import('./components/RulesPage.svelte'));
@@ -850,7 +852,7 @@
     {#await AccountPage()}
       <p class="notice muted">{t.loading}</p>
     {:then { default: Page }}
-      <Page {t} {uiLocale} {storageOk} initialMode={accountMode} />
+      <Page {t} {uiLocale} {storageOk} initialMode={accountMode} onAdmin={() => navigate({ name: 'admin' })} />
     {:catch}
       <!-- The chunk did not arrive: a connection that dropped, or a tab
            open across a release whose files it was built against are
@@ -869,6 +871,17 @@
       <!-- The chunk did not arrive: a connection that dropped, or a tab
            open across a release whose files it was built against are
            gone. A reload fetches the current build. -->
+      <div class="notice surface">
+        <p>{t.pageLoadError}</p>
+        <button type="button" class="btn" onclick={() => location.reload()}>{t.retry}</button>
+      </div>
+    {/await}
+  {:else if route.name === 'admin'}
+    {#await AdminPage()}
+      <p class="notice muted">{t.loading}</p>
+    {:then { default: Page }}
+      <Page {t} {uiLocale} />
+    {:catch}
       <div class="notice surface">
         <p>{t.pageLoadError}</p>
         <button type="button" class="btn" onclick={() => location.reload()}>{t.retry}</button>

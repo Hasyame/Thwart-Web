@@ -167,6 +167,8 @@ export interface Strings {
     readonly accountDescription: string;
     readonly bggTitle: string;
     readonly bggDescription: string;
+    readonly adminTitle: string;
+    readonly adminDescription: string;
     readonly notFoundTitle: string;
     readonly notFoundDescription: string;
   };
@@ -1043,6 +1045,38 @@ export interface Strings {
   readonly bggUsername: string;
   readonly bggNote: string;
   readonly bggOpenProfile: string;
+  /**
+   * The administrator's overview under Settings, server/admin.go. Offered only
+   * to the handles the server's -admin flag names; read-only, and it never
+   * shows an address.
+   */
+  readonly adminTitle: string;
+  readonly adminIntro: string;
+  readonly adminSignedOut: string;
+  readonly adminDenied: string;
+  readonly adminLoadError: string;
+  readonly adminRefresh: string;
+  readonly adminAsOf: (when: string) => string;
+  readonly adminFiguresTitle: string;
+  readonly adminAccounts: string;
+  readonly adminUnconfirmed: string;
+  readonly adminDevices: string;
+  readonly adminActiveDay: string;
+  readonly adminActiveWeek: string;
+  readonly adminActiveMonth: string;
+  readonly adminNewWeek: string;
+  readonly adminNewMonth: string;
+  readonly adminListTitle: string;
+  readonly adminColHandle: string;
+  readonly adminColCreated: string;
+  readonly adminColLastSeen: string;
+  readonly adminColDevices: string;
+  readonly adminNoDevice: string;
+  readonly adminUnconfirmedBadge: string;
+  readonly adminProbeBadge: string;
+  readonly adminProbeNote: string;
+  /** The entry on the account page, shown only once the server has answered. */
+  readonly adminOpen: string;
   /** The BoardGameGeek page under Settings, laid out as the phone lays it out. */
   readonly bggTitle: string;
   readonly bggMenuSubtitle: string;

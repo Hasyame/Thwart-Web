@@ -104,13 +104,15 @@ here.
 `server/` (module `github.com/Hasyame/Thwart-Web/server`). `main.go` flags:
 `-addr` (default `127.0.0.1:8787`), `-db`, `-registration`, `-backup` (write
 a snapshot and exit), `-mail-from`, `-smtp` (local Postfix, send-only),
-`-site`, `-rating-threshold`, `-bgg-relay`. No secrets in flags or env; the
+`-site`, `-rating-threshold`, `-bgg-relay`, `-admin` (handles allowed to read
+the administrator overview; empty by default). No secrets in flags or env; the
 process reads no environment variables. Endpoints (`api.go`): auth
 (register/login/recover/password/verify/resend/devices), sync
 (`GET|POST /v1/sync/changes`, `GET /v1/sync/stream`), account export and
 delete, `GET /v1/ratings/summary`, BGG relay (`/v1/bgg/verify`,
 `/v1/bgg/plays`: the server logs in to BoardGameGeek with the user's
-credentials per request and stores nothing), `/v1/health`, `/v1/version`.
+credentials per request and stores nothing), `GET /v1/admin/overview`
+(read-only, `-admin` handles only, `admin.go`), `/v1/health`, `/v1/version`.
 Passwords: Argon2id. Schema migrations are in `store.go` and are
 forward-only. nginx proxies `/api/` → `127.0.0.1:8787` and strips the prefix.
 

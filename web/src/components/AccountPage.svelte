@@ -13,9 +13,39 @@
     storageOk: boolean;
     /** Which tab to open on, so the top-bar menu can land where it promised. */
     initialMode?: FormMode;
+    /** Opens the administrator's overview; offered only once the server has answered. */
+    onAdmin?: () => void;
   }
 
-  const { t, uiLocale, storageOk, initialMode = 'signin' }: Props = $props();
+  const { t, uiLocale, storageOk, initialMode = 'signin', onAdmin }: Props = $props();
+
+  /*
+   * Whether this account may read the administrator's overview.
+   *
+   * Asked of the server rather than decided here: only its -admin flag knows,
+   * and any refusal or failure simply leaves the entry out. Not a security
+   * boundary; the endpoint refuses on its own.
+   */
+  let isAdmin = $state(false);
+  $effect(() => {
+    const account = session.account;
+    isAdmin = false;
+    if (account === null || onAdmin === undefined) {
+      return;
+    }
+    let cancelled = false;
+    void api
+      .adminOverview(account.token, uiLocale)
+      .then(() => {
+        if (!cancelled) {
+          isAdmin = true;
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  });
 
   let form = $state<FormMode>('signin');
 
@@ -377,6 +407,15 @@
     {/if}
 
     <SyncPanel {t} {uiLocale} />
+
+    {#if isAdmin && onAdmin !== undefined}
+      <div class="panel">
+        <h2>{t.adminTitle}</h2>
+        <div class="btn-row">
+          <button class="btn" type="button" onclick={onAdmin}>{t.adminOpen}</button>
+        </div>
+      </div>
+    {/if}
 
     {#if devices.length > 0}
       <div class="panel">
