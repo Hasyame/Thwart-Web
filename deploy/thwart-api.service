@@ -37,6 +37,10 @@ WorkingDirectory=/srv/thwart
 # The mail itself goes to the Postfix on the loopback that deploy/mail.sh sets
 # up. That hop has no authentication, which is safe only because it never leaves
 # the machine — NewSMTPMailer refuses any host that is not local.
+#
+# `-admin` names the handles allowed to read GET /v1/admin/overview, comma
+# separated. It is not set here: the live instance adds it with a drop-in, so
+# that this file names nobody. See docs/deployment.md, "Administrator overview".
 ExecStart=/srv/thwart/bin/thwart-api \
   -addr 127.0.0.1:8787 \
   -db /srv/thwart/db/thwart.sqlite \

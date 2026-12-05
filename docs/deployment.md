@@ -464,3 +464,46 @@ After applying it, verify the effective unit properties, API health and
 version. Test relay behaviour locally with a fake BGG service, never a real
 user account. A successful anonymous BGG request verifies connectivity only,
 not successful account authentication.
+
+### Administrator overview
+
+`GET /v1/admin/overview` and the `/settings/admin` page answer only the handles
+the API's `-admin` flag names (see docs/product/specs/006-ADMIN-OVERVIEW.md).
+The repository unit sets no `-admin`, so that it names nobody. Add it to the
+live unit with a drop-in, which keeps the rest of the live unit and its
+hardening intact, once the API that knows the flag has been promoted with
+*Release the API*. An older binary refuses an unknown flag and does not start.
+
+A drop-in cannot append to `ExecStart`; it clears it and restates it. Copy the
+live line rather than the repository's, since the live one may differ:
+
+```bash
+systemctl cat thwart-api | grep -A12 '^ExecStart='
+sudo systemctl edit thwart-api
+```
+
+In the editor, write the live command with the flag added at the end:
+
+```ini
+[Service]
+ExecStart=
+ExecStart=/srv/thwart/bin/thwart-api \
+  -addr 127.0.0.1:8787 \
+  ...every other live flag, unchanged... \
+  -admin Hasyame
+```
+
+Then restart and check the effective command, the health check and the log line
+that names the administrators:
+
+```bash
+sudo systemctl restart thwart-api
+systemctl show thwart-api -p ExecStart
+curl -s http://127.0.0.1:8787/v1/health
+journalctl -u thwart-api -n 20 | grep administrators
+```
+
+The page then appears under the account page of that account. `systemctl edit`
+writes `/etc/systemd/system/thwart-api.service.d/override.conf`. Removing the
+role is deleting that one file, then `daemon-reload` and a restart. Not
+`systemctl revert`, which would also remove bgg.conf.

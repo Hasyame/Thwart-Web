@@ -46,6 +46,7 @@ const PRIVATE: ReadonlySet<Route['name']> = new Set([
   'deck',
   'account',
   'bgg',
+  'admin',
   'verify',
   'notFound',
 ]);
@@ -98,6 +99,8 @@ export function headFor(
         return { title: seo.accountTitle, description: seo.accountDescription };
       case 'bgg':
         return { title: seo.bggTitle, description: seo.bggDescription };
+      case 'admin':
+        return { title: seo.adminTitle, description: seo.adminDescription };
       case 'notFound':
         return { title: seo.notFoundTitle, description: seo.notFoundDescription };
     }

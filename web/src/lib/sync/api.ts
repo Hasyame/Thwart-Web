@@ -387,6 +387,45 @@ export const listDevices = (token: string, locale?: Locale): Promise<readonly De
     (page) => page.devices ?? [],
   );
 
+/** The counts at the top of the administrator's overview, over people only. */
+export interface AdminFigures {
+  readonly accounts: number;
+  readonly unconfirmed: number;
+  readonly devices: number;
+  readonly activeDay: number;
+  readonly activeWeek: number;
+  readonly activeMonth: number;
+  readonly newWeek: number;
+  readonly newMonth: number;
+}
+
+/** One account as the overview lists it. No address: the server never sends one. */
+export interface AdminAccount {
+  readonly handle: string;
+  readonly createdAt: string;
+  /** Null once every device has signed out. */
+  readonly lastSeen: string | null;
+  readonly devices: number;
+  readonly verified: boolean;
+  /** The deployment's own live probe, left out of every figure. */
+  readonly probe: boolean;
+}
+
+export interface AdminOverview {
+  readonly generatedAt: string;
+  readonly figures: AdminFigures;
+  readonly accounts: readonly AdminAccount[];
+}
+
+/**
+ * The administrator's overview, server/admin.go.
+ *
+ * Only the handles the server's -admin flag names get an answer; everybody
+ * else gets `not_found`, as for a route that does not exist. Read-only.
+ */
+export const adminOverview = (token: string, locale?: Locale): Promise<AdminOverview> =>
+  call<AdminOverview>('/admin/overview', { token, locale });
+
 /** Revoking the token you are holding is how signing out reaches the server. */
 export const revokeDevice = (token: string, id: string, locale?: Locale): Promise<void> =>
   call(`/auth/devices/${encodeURIComponent(id)}`, { method: 'DELETE', token, locale });

@@ -102,6 +102,7 @@ for (const grouped of [false, true]) {
 
   check('the account lights nothing', tabFor('account', true) === 'account');
   check('nor does the BoardGameGeek page', tabFor('bgg', true) === 'bgg');
+  check('nor does the administration', tabFor('admin', true) === 'admin');
 }
 
 // --- a build with no Versus box --------------------------------------------------
@@ -126,6 +127,8 @@ for (const grouped of [false, true]) {
   check('a deck page lights the Decks tab', tabFor('deck', false) === 'decks' && tabFor('deck', true) === 'decks');
   check('BoardGameGeek has a page under Settings',
     there('/settings/bgg').name === 'bgg' && back({ name: 'bgg' }) === '/settings/bgg');
+  check('and so does the administration',
+    there('/settings/admin').name === 'admin' && back({ name: 'admin' }) === '/settings/admin' && there('/settings/admin/').name === 'admin');
   check('an address nothing answers to is not the home page',
     there('/no-such-page').name === 'notFound' && there('/card').name === 'notFound', there('/no-such-page').name);
   check('and keeps its own path', back(there('/no/such')) === '/no/such');
