@@ -63,14 +63,14 @@
     "test:remaining-preparation": "vite-node scripts/test-remaining-preparation.mjs"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^6.2.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tsconfig/svelte": "^5.0.4",
     "fake-indexeddb": "^6.2.5",
     "sharp": "^0.35.4",
     "svelte": "^5.42.2",
     "svelte-check": "^4.3.2",
-    "typescript": "^5.9.3",
-    "vite": "^7.1.7",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.1",
     "vite-node": "^6.0.0"
   },
   "dependencies": {

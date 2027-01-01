@@ -1,5 +1,6 @@
 /**
- * Card picture addresses, lib/cardImages.ts: which site, in which order.
+ * Card picture addresses, lib/cardImages.ts: which site, in which order. And
+ * which MC4DB cards are second printings the build leaves out, lib/mc4db.mjs.
  *
  * No network and no card data: the MC4DB paths are set by hand, as the build
  * would write them into data/card-images.json.
@@ -12,6 +13,7 @@ import {
   nextCardImage,
   setMc4dbPaths,
 } from '../src/lib/cardImages.ts';
+import { isRepeatedPrinting } from './lib/mc4db.mjs';
 
 let failures = 0;
 function check(label, ok, detail = '') {
@@ -77,6 +79,17 @@ for (const [prefix, expected] of Object.entries({2:3,3:4,4:2,13:14,14:13,18:19,1
 }
 check('Deadpool Poolisation must not display X-23 Rictor', cgbuilderUrl('44041') === 'https://mc-src.cgbuilder.fr/images/carte/43/41.jpg');
 check('Unknown packs do not guess an unrelated French image', cgbuilderUrl('99001') === null);
+
+// MC4DB lists the second Elektra's Sai apart; MarvelCDB counts it in quantity.
+const packs = new Map([['63012', 'elektra'], ['01088', 'core']]);
+check('a second printing in the same pack is left out',
+  isRepeatedPrinting({ code: '63040', duplicate_of_code: '63012' }, 'elektra', packs));
+check('a reprint from another pack is kept',
+  !isRepeatedPrinting({ code: '63024', duplicate_of_code: '01088' }, 'elektra', packs));
+check('a card that repeats nothing is kept',
+  !isRepeatedPrinting({ code: '60037a', duplicate_of_code: null }, 'fne', packs));
+check('a repeat of a card MarvelCDB lacks too is kept',
+  !isRepeatedPrinting({ code: '63041', duplicate_of_code: '63099' }, 'elektra', packs));
 
 if (failures > 0) {
   console.log(`\n${failures} FAILED`);

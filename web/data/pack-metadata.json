@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "note": "Curated. MarvelCDB's /api/public/packs/ exposes neither pack type nor wave. Wave is taken from the pack_wave field on cards where present; entries marked waveInferred were derived from release-date adjacency instead. Entries marked typeManual could not be classified from card composition. See docs/DATA_SOURCES.md. This copy lives in Thwart-Web and is kept in step with the Android app's assets/pack_metadata.json by hand; jj and luke_cage were added here first and are still missing from the app's copy, where they fall back to UNCURATED_WAVE.",
+  "note": "Curated. MarvelCDB's /api/public/packs/ exposes neither pack type nor wave. Wave is taken from the pack_wave field on cards where present; entries marked waveInferred were derived from release-date adjacency instead. Entries marked typeManual could not be classified from card composition. See docs/DATA_SOURCES.md. This copy lives in Thwart-Web and is kept in step with the Android app's assets/pack_metadata.json by hand; jj, luke_cage, elektra and iron_fist were added here first and are still missing from the app's copy, where they fall back to UNCURATED_WAVE.",
   "packs": [
     {
       "code": "core",
@@ -334,7 +334,12 @@
       "wave": 11
     },
     {
-      "code": "Elektra",
+      "code": "elektra",
+      "type": "HERO_PACK",
+      "wave": 11
+    },
+    {
+      "code": "iron_fist",
       "type": "HERO_PACK",
       "wave": 11
     }

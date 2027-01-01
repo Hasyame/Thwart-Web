@@ -36,6 +36,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { readdirSync } from 'node:fs';
+import { isRepeatedPrinting } from './lib/mc4db.mjs';
 import { synergyOf, traitKeys, unrecognised } from './lib/synergy.mjs';
 import { normalizeForSearch } from '../src/lib/normalize.js';
 
@@ -363,7 +364,8 @@ async function buildLocale(locale, mc4db) {
    * apart. The pack is learned from the cards both databases share (MC4DB's
    * `fear_no_evil_by_ffg` is MarvelCDB's `fne`); MC4DB's set codes carry a
    * `_by_ffg` suffix MarvelCDB's do not. A card MarvelCDB adds later wins
-   * automatically, since only codes it lacks are taken.
+   * automatically, since only codes it lacks are taken. A second printing of
+   * a card already in the same pack is not a card it lacks (lib/mc4db.mjs).
    */
   const marvelCdbPack = new Map(rawCards.map((card) => [card.code, card.pack_code]));
   const packFor = new Map();
@@ -376,7 +378,12 @@ async function buildLocale(locale, mc4db) {
   }
   const packName = new Map(rawPacks.map((pack) => [pack.code, pack.name]));
   const imported = mc4dbCards
-    .filter((card) => !marvelCdbPack.has(card.code) && packFor.has(card.pack_code))
+    .filter(
+      (card) =>
+        !marvelCdbPack.has(card.code) &&
+        packFor.has(card.pack_code) &&
+        !isRepeatedPrinting(card, packFor.get(card.pack_code), marvelCdbPack),
+    )
     .map((card) => {
       const pack = packFor.get(card.pack_code);
       const path = mc4db.paths.get(card.code);

@@ -34,9 +34,10 @@ WorkingDirectory=/srv/thwart
 # binary sends nothing and confirms nothing, which is the right behaviour for a
 # self-hosted instance with no MTA.
 #
-# The mail itself goes to the Postfix on the loopback that deploy/mail.sh sets
-# up. That hop has no authentication, which is safe only because it never leaves
-# the machine — NewSMTPMailer refuses any host that is not local.
+# The mail itself goes to the host's own mail server on the loopback (see
+# docs/deployment.md, "Mail"). That hop has no authentication, which is safe
+# only because it never leaves the machine — NewSMTPMailer refuses any host that
+# is not local.
 #
 # `-admin` names the handles allowed to read GET /v1/admin/overview, comma
 # separated. It is not set here: the live instance adds it with a drop-in, so

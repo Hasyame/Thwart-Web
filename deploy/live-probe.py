@@ -24,6 +24,9 @@ budget every run is a test you can only run five times.
 Both addresses land in root's mailbox by way of the + extension Postfix already
 has enabled, so there is no alias to install on the host and none to remember to
 remove.
+
+That was the OVH VPS. The current host sends everything through Proton and
+delivers nothing locally, so this needs rework before it can run there.
 """
 import json
 import re
