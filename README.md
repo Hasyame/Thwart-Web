@@ -298,7 +298,7 @@ site is mostly card text, and uploading it would be re-hosting it.
 
 ## Running the account server
 
-Needs Go 1.25 or later. Pure Go throughout, so there is no C compiler, no
+Needs Go 1.27.5 or later. Pure Go throughout, so there is no C compiler, no
 shared library and no database server to install; the whole of it is one binary
 and one SQLite file.
 
@@ -329,7 +329,7 @@ at all.
 
 [`deploy/`](deploy/) holds the whole of the production arrangement as scripts
 rather than as instructions somebody has to follow: host hardening, nginx,
-systemd units and timers, backups, send-only Postfix with DKIM, and
+systemd units and timers, backups, the former send-only Postfix setup, and
 `live-probe.py`, which checks live sync against the running server over the
 public endpoint. [`docs/design/`](docs/design/) has the data audit, the sync
 protocol, the stack decision, the roadmap, the operations plan, the Android

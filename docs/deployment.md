@@ -6,7 +6,19 @@ branch pointers every five minutes; the nightly timer refreshes card data.
 See [AGENTS.md](../AGENTS.md) for the verified host layout and agent permissions.
 Commands below are Linux host commands, not local PowerShell commands.
 
-Target: `thwart.app` on `92.222.65.177`. DNS already resolves.
+Target: `thwart.app`, on a Raspberry Pi 4 (8 GB, Debian 13, aarch64) since the
+turn of 2027. The DNS `A` record is the reference for its address; there is no
+`AAAA`. The layout under `/srv/thwart` and the systemd units are the ones
+described here, and the time zone is `Europe/Paris`.
+
+The previous host, an OVH VPS, is now only a temporary nginx relay to the Pi,
+for visitors with the old address still cached and for a way back. It runs no
+API and no mail, and holds no live database. Do not deploy to it. It passes the
+visitor's address in `X-Forwarded-For`, which the Pi's nginx trusts from the
+relay alone (`set_real_ip_from`), so the rate limiter and fail2ban still see
+the real visitor. Remove that trust when the relay goes.
+
+Sections that describe something specific to the old host say so.
 
 ## The one thing that will catch you out
 
@@ -34,11 +46,12 @@ only reads.
 
 ## 2. Node
 
-The build needs Node 20.19+ or 22.12+ (Vite 8). Debian's own package is usually older, so
-take it from NodeSource:
+The build needs Node 20.19+ or 22.12+ (Vite 8). Debian 13 packages 20.19, which
+is enough to build, but upstream support for Node 20 ended in April 2026.
+Prefer Node 24, the version CI uses, from NodeSource:
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
 apt-get install -y nodejs git nginx
 ```
 
@@ -192,12 +205,18 @@ running accounts yet.
 Go is needed on the server, and only for building.
 
 ```bash
-# -4 deliberately, and the checksum is from https://go.dev/dl/?mode=json.
-curl -4 -fsSL https://dl.google.com/go/go1.27.0.linux-amd64.tar.gz -o /tmp/go.tgz
-echo "675c26c449cbb18fc24b74650de1eabbae6e16f64326fd85a283fb3b58280685  /tmp/go.tgz" | sha256sum -c
+# The current host is arm64; check with `uname -m` (aarch64).
+# -4 deliberately, and the checksums are from https://go.dev/dl/?mode=json.
+curl -4 -fsSL https://dl.google.com/go/go1.27.5.linux-arm64.tar.gz -o /tmp/go.tgz
+echo "6646f0fca41f88090aef3ebbfc2b93a80b33c329f16f8a140302809eea0ebbdb  /tmp/go.tgz" | sha256sum -c
+# On x86_64 take go1.27.5.linux-amd64.tar.gz instead:
+#   174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
 sudo rm -rf /usr/local/go && sudo tar -C /usr/local -xzf /tmp/go.tgz
 echo 'export PATH=$PATH:/usr/local/go/bin' | sudo tee /etc/profile.d/go.sh
 ```
+
+Use the version in `server/go.mod` or later. An older 1.27 still builds, by
+downloading the toolchain `go.mod` asks for.
 
 Build it and put the unit in place:
 
@@ -245,9 +264,34 @@ cp /etc/nginx/sites-available/thwart.app{,.bak-$(date -u +%Y%m%d%H%M%S)}
 nginx -t && systemctl reload nginx
 ```
 
-### This host and IPv6
+### Moving to another host
 
-Worth knowing before something else fails mysteriously. The machine has a
+Always build the API on the new host, from `/srv/thwart/repo`. A binary made
+outside the git clone reports `"build":"unknown"` in `/api/v1/version`, and
+both `release.sh` and `update.sh` then hold the site, without an error a
+visitor would see. The first binary on the Pi was one of those.
+
+`thwart-api.built` says which commit the binary on disk came from. Copied from
+the old host it makes `release.sh` skip the build and restart the wrong binary,
+so remove it first:
+
+```bash
+rm -f /srv/thwart/bin/thwart-api.built
+sudo -H -u thwart /srv/thwart/repo/deploy/release.sh
+curl -s https://thwart.app/api/v1/version   # build: 12 hexadecimal characters
+```
+
+The `thwart` user gets [`deploy/thwart-release.sudoers`](../deploy/thwart-release.sudoers)
+and nothing more. It does not belong in the `sudo` group.
+
+Copy the database with the API stopped on both sides, and compare checksums.
+Only one host may run the API: two live databases cannot be merged afterwards.
+Re-enable the release, update and backup timers last.
+
+### The old host and IPv6
+
+Seen on the OVH VPS. The workarounds stay in the scripts because they are
+harmless elsewhere. The machine had a
 global IPv6 address whose routing works to some networks and not others:
 github.com and marvelcdb.com both fail over IPv6 and succeed over IPv4, and
 Google Cloud Storage answers 403 over IPv6 for a file it serves over IPv4.
@@ -279,6 +323,36 @@ loopback or private, which is exactly this case; without `proxy_set_header
 X-Forwarded-For` the rate limiter puts the entire internet in one bucket and
 locks everybody out together.
 
+### Mail
+
+The API hands its confirmation, recovery and alpha messages to the mail server
+on `127.0.0.1:25`, without authentication, since that hop never leaves the
+machine. `NewSMTPMailer` refuses any host that is not local.
+
+On the Pi that server is **exim4, as an authenticated smarthost client of
+`smtp.protonmail.ch:587`**. Direct delivery is not possible there: the
+provider blocks outbound port 25. The sender is rewritten to
+`no-reply@thwart.app` and Proton signs with DKIM. The Proton credentials live
+only on the host, never in this repository.
+
+`deploy/mail.sh` built the previous arrangement, Postfix and OpenDKIM
+delivering directly from the VPS. **Do not run it on the current host**: it
+would install Postfix in place of exim4, and the DNS it asks for is the old
+host's.
+
+DNS, once nothing sends from the VPS any more:
+
+| name | record |
+|---|---|
+| `thwart.app` | SPF `v=spf1 include:_spf.protonmail.ch -all`; until then it also names the VPS and ends in `~all` |
+| `protonmail._domainkey`, `protonmail2…`, `protonmail3…` | CNAMEs given by Proton |
+| `_dmarc.thwart.app` | exactly one record: with two, receivers ignore both |
+| `mail._domainkey`, `mail.thwart.app` | only for the old host; remove them last |
+
+`250 Ok` from Proton proves that it took the message, not that it arrived. To
+check delivery, send a real message to a mailbox outside Proton and read SPF,
+DKIM and DMARC in its headers.
+
 ### Backing it up
 
 This is the first thing on the server that is not rebuildable. One SQLite file,
@@ -293,7 +367,7 @@ sudo -u thwart sqlite3 /srv/thwart/db/thwart.sqlite     ".backup '/srv/thwart/db
 the file while a write is in flight gives you a database that is missing the
 end of it. Doc 05 has the retention argument; the short version is that a
 automatic timer uses the API snapshot command, verifies the copy, compresses it
-and retains 30 days under `/srv/thwart/backups/`. Off-site storage is not confirmed.
+and retains 30 days under `/srv/thwart/backups/`. There is no off-site copy yet.
 
 ### Raising the Argon2 cost
 
@@ -352,6 +426,16 @@ schema migration does not roll back, by design (doc 02); restore the SQLite
 backup taken beforehand instead.
 
 ## Firewall, SSH and fail2ban
+
+**Written for the old VPS. Do not replay it on the Pi**, which has its own
+protection: an nftables firewall closed by default, with only 80 and 443 open
+from the internet, key-only SSH that is not reachable from the internet,
+fail2ban and unattended upgrades. `harden.sh` and the firewall script were not
+applied there.
+
+The `thwart-auth` fail2ban jail and its filter were carried over, with one
+addition: `backend = auto`. That machine's default backend is systemd, and
+without the override the jail ignores nginx's `access.log`.
 
 **SSH is on port 57022, not 22.** Port 22 is closed at both sshd and the
 firewall. That is not security by itself, but it takes the machine out of the
@@ -438,16 +522,20 @@ has not been load-tested.
 - **Physical iOS verification remains.** Local browser offline navigation and
   the worker's routing are tested. Installation, keyboard handling and safe
   areas still need a real iPhone/iPad check.
+- **`deploy/live-probe.py` needs rework.** It confirms its accounts from messages
+  the old Postfix delivered to a local mailbox, and the Pi delivers nothing
+  locally. No timer runs it.
 - **No monitoring.** `journalctl -u thwart-update.service` after a failed
   overnight run is the whole of it. A failed build is silent, and the site
   keeps serving the previous release, which is the safe failure but not an
   obvious one.
-- **Off-site backup configuration is unknown and requires confirmation.**
+- **Backups do not leave the machine yet.** `OFFSITE` is empty. A copy pulled by
+  a second machine is planned; its final form requires confirmation.
   Automatic local backups already run daily at 03:14 via `thwart-backup.timer`;
   `deploy/backup.sh` verifies snapshots, compresses them and keeps 30 days.
 - **The account API has never run under load.** It is tested, and it has been
-  exercised end to end on a laptop, but nothing has yet measured what a small
-  VPS does when several people log in at once and each login wants 64 MiB.
+  exercised end to end on a laptop, but nothing has yet measured what the Pi
+  does when several people log in at once and each login wants 64 MiB.
 
 ### BGG relay networking
 

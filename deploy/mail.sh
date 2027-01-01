@@ -3,6 +3,11 @@ set -eu
 
 # Sending mail from the Thwart server, and only sending.
 #
+# RETIRED. This set up the OVH VPS, which delivered its own mail. The current
+# host sends through Proton with exim4 (docs/deployment.md, "Mail"); running
+# this there would replace exim4 with Postfix. Kept for a host that has port 25
+# open and wants direct delivery.
+#
 # Postfix listens on the loopback and nowhere else, so nothing on the internet
 # can hand it a message: the only things that can post mail are processes on
 # this machine. That is the whole security posture, and it is why there is no
