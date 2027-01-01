@@ -28,10 +28,10 @@ here.
 
 | path | what |
 |---|---|
-| `web/` | The site: Vite 7 + Svelte 5 (runes) + TypeScript (strict, no `any`), Dexie (IndexedDB). Static output, PWA with a hand-written service worker. |
-| `server/` | The account + sync API: Go 1.25, single binary, one SQLite file (`modernc.org/sqlite`, pure Go, no cgo needed except for `-race`). |
-| `deploy/` | Everything that runs on the VPS: nginx configs, systemd units and timers, the release/update/backup scripts, hardening script, fail2ban jail, a live probe. These are **references**; the host's live copies are hand-carried (see §5). |
-| `docs/deployment.md` | The operator's guide to the VPS, including the release handshake and backup timer. |
+| `web/` | The site: Vite 8 + Svelte 5 (runes) + TypeScript (strict, no `any`), Dexie (IndexedDB). Static output, PWA with a hand-written service worker. |
+| `server/` | The account + sync API: Go 1.27, single binary, one SQLite file (`modernc.org/sqlite`, pure Go, no cgo needed except for `-race`). |
+| `deploy/` | Everything that runs on the host: nginx configs, systemd units and timers, the release/update/backup scripts, hardening script, fail2ban jail, a live probe. These are **references**; the host's live copies are hand-carried (see §5). |
+| `docs/deployment.md` | The operator's guide to the host, including the release handshake and backup timer. |
 | `docs/design/*.md` | Design records (01 data audit, 02 sync protocol, 03 stack ADRs, 04 roadmap, 05 operations, 06/08 Android briefs, 07 live sync). 02 is the sync contract with Android. |
 | `docs/spec/*.md`, `docs/spec/achievements/` | Feature specifications shared with the Android app: statistics, campaigns, ratings and modular sets, synergy + draft, Fear No Evil one-off, achievements (five files incl. `test-vectors.json`). |
 | `.github/workflows/ci.yml`, `release-api.yml` | CI and the release handshake (§3). |
@@ -103,7 +103,7 @@ here.
 
 `server/` (module `github.com/Hasyame/Thwart-Web/server`). `main.go` flags:
 `-addr` (default `127.0.0.1:8787`), `-db`, `-registration`, `-backup` (write
-a snapshot and exit), `-mail-from`, `-smtp` (local Postfix, send-only),
+a snapshot and exit), `-mail-from`, `-smtp` (the host's own mail server),
 `-site`, `-rating-threshold`, `-bgg-relay`. No secrets in flags or env; the
 process reads no environment variables. Endpoints (`api.go`): auth
 (register/login/recover/password/verify/resend/devices), sync
@@ -129,7 +129,7 @@ forward-only. nginx proxies `/api/` → `127.0.0.1:8787` and strips the prefix.
 
 ## 2. Development environment
 
-- **Node** ≥ 20.19 (Vite 7); CI uses Node 24. **Go** 1.25 (`server/go.mod`).
+- **Node** ≥ 20.19 or ≥ 22.12 (Vite 8); CI uses Node 24. **Go** 1.27.5 (`server/go.mod`).
   Package manager: npm with `web/package-lock.json` (`npm ci` in CI).
 - Windows is a first-class dev platform (the author works there;
   `.gitattributes` forces LF).
@@ -261,9 +261,9 @@ These deployment safeguards were published and verified on the host at
 
 **There is no Docker.** No Dockerfile, no compose file; `docs/design/05`
 sketches a container layout that was never built. The infrastructure is one
-Debian VPS with nginx, systemd, Postfix (send-only), certbot, fail2ban and
-sqlite3. Health check: `GET https://thwart.app/api/v1/health` and
-`/api/v1/version` (reports the commit the API was built from).
+Raspberry Pi 4 (Debian 13, aarch64) with nginx, systemd, exim4 (send-only, relaying through
+Proton), certbot and sqlite3. The former OVH VPS only relays HTTP to it.
+Health check: `GET https://thwart.app/api/v1/health` and `/api/v1/version` (reports the commit the API was built from).
 
 ---
 
@@ -271,7 +271,7 @@ sqlite3. Health check: `GET https://thwart.app/api/v1/health` and
 
 ### 5.1 Environments
 
-Only **production** (`thwart.app`, VPS `92.222.65.177`). No staging. Local
+Only **production** (`thwart.app`; the DNS `A` record gives the address). No staging. Local
 dev proxies `/api` to production by default (read the warning in
 `vite.config.ts`); set `THWART_API=http://127.0.0.1:8787` to use a local
 server.
@@ -286,9 +286,10 @@ server.
   `/srv/thwart/backups/`.
 - nginx site file: `/etc/nginx/sites-available/thwart.app`: **certbot has
   rewritten it**; it differs from `deploy/nginx-thwart.app.conf`.
-- SSH: port **57022**, root, key `~/.ssh/thwart_vps` on the author's machine
+- SSH, **on the former VPS**: port **57022**, root, key `~/.ssh/thwart_vps` on the author's machine
   (**Unknown / requires confirmation** for any other machine). Password auth
-  status: `harden.sh` turns it off only when a key is present.
+  status: `harden.sh` turns it off only when a key is present. The Pi has
+  its own firewall and key-only SSH, not reachable from the internet.
 
 ### 5.3 systemd units (from `deploy/`, installed on the host)
 
@@ -297,7 +298,7 @@ server.
 | `thwart-api.service` | The API, heavily sandboxed; flags in the unit; memory capped 512M. |
 | `thwart-release.timer/.service` | Every 5 min: `deploy/release.sh` (pull-half of the handshake). |
 | `thwart-update.timer/.service` | Nightly 01:23: `deploy/update.sh` (refetch card data if older than 20 h or if `scriptDigest` changed, rebuild, publish only if something changed). |
-| `thwart-backup.timer/.service` | Daily 03:14: `deploy/backup.sh` snapshots the DB via `thwart-api -backup`, verifies, gzips, keeps 30 days, optional `OFFSITE` rsync (**not configured: Unknown / requires confirmation**). |
+| `thwart-backup.timer/.service` | Daily 03:14: `deploy/backup.sh` snapshots the DB via `thwart-api -backup`, verifies, gzips, keeps 30 days, optional `OFFSITE` rsync (**empty: no copy leaves the machine yet**). |
 | `thwart-release.sudoers` | Lets `thwart` run exactly `systemctl restart thwart-api`. |
 
 ### 5.4 Deploying
@@ -336,7 +337,9 @@ minutes, so a rollback must also move the branch (or stop the timer).
 `journalctl -u thwart-api -f`, `journalctl -u thwart-update.service`,
 `sqlite3 -readonly /srv/thwart/db/thwart.sqlite` (accounts: `account`,
 devices with `last_seen`: `device`, timestamps in ms). Probe accounts
-`liveprobe-a/-b` are created by `deploy/live-probe.py`, not real users.
+`liveprobe-a/-b` are created by `deploy/live-probe.py`, not real users. The
+probe reads locally delivered mail, which the Pi does not have: it needs rework
+before it can run there, and no timer runs it.
 
 ---
 
@@ -421,7 +424,8 @@ devices with `last_seen`: `device`, timestamps in ms). Probe accounts
 - Some villains and heroes have no image on MarvelCDB; the UI falls back
   to a blank tile rather than a broken image.
 - `web/src/lib/changelog.ts` is hand-maintained; add an entry per release.
-- Password SSH auth on the VPS: status **Unknown / requires confirmation**.
+- Password SSH auth on the former VPS: status **Unknown / requires confirmation**
+  (the Pi accepts keys only).
 - "No em dash" rule: check both the literal character and the `\u2014`
   escape when adding strings; the sweep missed the escape once.
 

@@ -23,9 +23,9 @@ exists so that two devices can hold the same data, and nothing about that needs
 a mailbox except proving once that the address belongs to the person who typed
 it.
 
-The transport is a Postfix on the loopback (deploy/mail.sh), so there is no
-authentication and no TLS on this hop: the connection never leaves the machine.
-Postfix does the DKIM signing and the delivery.
+The transport is the host's own mail server on the loopback (docs/deployment.md,
+"Mail"), so there is no authentication and no TLS on this hop: the connection
+never leaves the machine. Signing and delivery happen after it.
 */
 
 type Mailer interface {
