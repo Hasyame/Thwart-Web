@@ -53,6 +53,8 @@ export type Route =
   | { readonly name: 'account' }
   /** The BoardGameGeek connection, a page of its own under Settings. */
   | { readonly name: 'bgg' }
+  /** The administrator's overview, under Settings. Offered only to the handles the server names. */
+  | { readonly name: 'admin' }
   /**
    * An address nothing answers to. Its own page rather than the home page,
    * so a mistyped link says so, and so a crawler sees `noindex` rather than
@@ -86,6 +88,7 @@ const CAMPAIGNS_PATH = /^\/campaigns\/?$/;
 const RULES_PATH = /^\/rules\/?$/;
 const ACCOUNT_PATH = /^\/account\/?$/;
 const BGG_PATH = /^\/settings\/bgg\/?$/;
+const ADMIN_PATH = /^\/settings\/admin\/?$/;
 const VERIFY_PATH = /^\/verify\/?$/;
 const HISTORY_PATH = /^\/history\/?$/;
 
@@ -219,6 +222,9 @@ export function routeFromPath(pathname: string, base: string, search = ''): Rout
   if (BGG_PATH.test(normalised)) {
     return { name: 'bgg' };
   }
+  if (ADMIN_PATH.test(normalised)) {
+    return { name: 'admin' };
+  }
   if (VERIFY_PATH.test(normalised)) {
     return { name: 'verify', token: new URLSearchParams(search).get('token') ?? '' };
   }
@@ -292,6 +298,9 @@ export function pathForRoute(route: Route, base: string): string {
   }
   if (route.name === 'bgg') {
     return `${trimmedBase}/settings/bgg`;
+  }
+  if (route.name === 'admin') {
+    return `${trimmedBase}/settings/admin`;
   }
   if (route.name === 'notFound') {
     return `${trimmedBase}${route.path}`;

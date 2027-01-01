@@ -17,6 +17,8 @@ The local workspace is active. Each application has its own feature branch.
   and the hand-off from saved limited decks into games.
 - [Campaign rules and the current table](005-CAMPAIGN-RULES-AND-TABLE.md): v1.8,
   Age of Apocalypse corrections, saved table state and editable maxima.
+- [Administrator overview](006-ADMIN-OVERVIEW.md): read-only account figures and
+  list for the handles the API's `-admin` flag names. Web and backend only.
 - [Implementation inventory](IMPLEMENTATION_INVENTORY.md): code-backed baseline,
   instruction conflicts and the scope of the later parity audit.
 - [Visual identity and achievements](001-IDENTITY-AND-ACHIEVEMENTS.md): first feature

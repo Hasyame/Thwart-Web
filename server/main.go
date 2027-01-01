@@ -95,6 +95,12 @@ func main() {
 	*/
 	alphaTo := flag.String("alpha-to", "",
 		"mailbox that receives Android alpha sign-ups from the web page; empty keeps the form closed")
+	/*
+		The handles allowed to read the administrator's overview, comma
+		separated. Empty by default: nobody. See admin.go.
+	*/
+	admins := flag.String("admin", "",
+		"comma-separated handles allowed to read GET /v1/admin/overview; empty names nobody")
 	flag.Parse()
 
 	log := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
@@ -108,7 +114,7 @@ func main() {
 		return
 	}
 
-	if err := run(*addr, *dbPath, *openRegistration, *mailFrom, *smtpAddr, *siteURL, *ratingThreshold, *bggRelay, *alphaTo, log); err != nil {
+	if err := run(*addr, *dbPath, *openRegistration, *mailFrom, *smtpAddr, *siteURL, *ratingThreshold, *bggRelay, *alphaTo, *admins, log); err != nil {
 		log.Error("fatal", "error", err)
 		os.Exit(1)
 	}
@@ -139,7 +145,7 @@ func backup(dbPath, to string) error {
 	return store.Backup(context.Background(), to)
 }
 
-func run(addr, dbPath string, openRegistration bool, mailFrom, smtpAddr, siteURL string, ratingThreshold int, bggRelay bool, alphaTo string, log *slog.Logger) error {
+func run(addr, dbPath string, openRegistration bool, mailFrom, smtpAddr, siteURL string, ratingThreshold int, bggRelay bool, alphaTo string, admins string, log *slog.Logger) error {
 	store, err := OpenStore(dbPath)
 	if err != nil {
 		return err
@@ -158,6 +164,7 @@ func run(addr, dbPath string, openRegistration bool, mailFrom, smtpAddr, siteURL
 		server.UseBggRelay(bggBaseURL)
 	}
 	log.Info("bgg relay", "enabled", bggRelay)
+	log.Info("administrators", "handles", server.SetAdmins(admins))
 	log.Info("configured", "registration", map[bool]string{true: "open", false: "closed"}[openRegistration])
 
 	if mailFrom != "" {

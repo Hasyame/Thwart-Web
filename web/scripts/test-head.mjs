@@ -55,7 +55,7 @@ const head = (route, t = en, name = null) => headFor(route, t, pathOf, name);
   // Private pages: titled, but kept out of the index.
   for (const route of [
     { name: 'history' }, { name: 'stats' }, { name: 'decks' }, { name: 'deck', id: 'x' },
-    { name: 'account' }, { name: 'bgg' }, { name: 'verify', token: 't' },
+    { name: 'account' }, { name: 'bgg' }, { name: 'admin' }, { name: 'verify', token: 't' },
   ]) {
     check(`${route.name}: noindex`, head(route).noindex === true);
   }
