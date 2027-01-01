@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Strings } from '../lib/i18n';
   import type { Locale } from '../lib/types';
+  import { checkAdmin, isAdmin } from '../lib/sync/admin.svelte';
   import * as api from '../lib/sync/api';
   import { session, signOut } from '../lib/sync/session.svelte';
   import SignInForm, { type FormMode } from './SignInForm.svelte';
@@ -17,9 +18,11 @@
      * say they will rather than on the sign-in form somebody just left.
      */
     onAccount: (mode?: FormMode) => void;
+    /** Opens the administrator's overview; offered only once the server has answered. */
+    onAdmin: () => void;
   }
 
-  const { t, uiLocale, open, onClose, onAccount }: Props = $props();
+  const { t, uiLocale, open, onClose, onAccount, onAdmin }: Props = $props();
 
   let dialog = $state.raw<HTMLDialogElement | null>(null);
   let registrationOpen = $state<boolean | null>(null);
@@ -60,6 +63,13 @@
     };
   });
 
+  // Asked when the menu opens, not on every page load: see lib/sync/admin.
+  $effect(() => {
+    if (open) {
+      void checkAdmin(uiLocale);
+    }
+  });
+
   function toAccount(mode?: FormMode): void {
     onAccount(mode);
     onClose();
@@ -87,6 +97,18 @@
         <button class="btn btn--primary" type="button" onclick={() => toAccount()}>
           {t.accountManage}
         </button>
+        {#if isAdmin()}
+          <button
+            class="btn"
+            type="button"
+            onclick={() => {
+              onAdmin();
+              onClose();
+            }}
+          >
+            {t.adminTitle}
+          </button>
+        {/if}
         <button
           class="btn"
           type="button"

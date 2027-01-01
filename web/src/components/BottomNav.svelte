@@ -174,7 +174,7 @@
   }
 
   /* Tabs are a phone arrangement. Above this the top bar carries everything.
-     85rem is where ten labels fit on one line; see the note in TopBar. */
+     85rem is where the labels fit on one line; see the note in TopBar. */
   @media (min-width: 85rem) {
     .tabs {
       display: none;

@@ -7,8 +7,8 @@ Decision date / owner: 2026-12-05, owner (Hasyame), in the Claude Code session t
 
 The owner wants to know how many people use the account server without opening
 an SSH session and querying SQLite. An account named by the server becomes an
-administrator. Signed in, its account page shows an Administration entry
-leading to `/settings/admin`. The page shows counts at the top, then every account.
+administrator. Signed in, its account menu (the initial in the top bar) and its
+account page show an Administration entry leading to `/settings/admin`. The page shows counts at the top, then every account.
 
 ## Canonical behavior and business rules
 
@@ -34,7 +34,7 @@ leading to `/settings/admin`. The page shows counts at the top, then every accou
   route, then restricted to the handles named by the API's `-admin` flag
   (comma-separated, case-insensitive, empty by default). Everyone else receives
   `not_found`, as for a route that does not exist. Refusals are not logged
-  (the account page asks on every visit); each administrator read is.
+  (the account menu and page ask when opened); each administrator read is.
 - Response: `generatedAt`, `figures` (`accounts`, `unconfirmed`, `devices`,
   `activeDay`, `activeWeek`, `activeMonth`, `newWeek`, `newMonth`) and
   `accounts` (`handle`, `createdAt`, `lastSeen` or null, `devices`,
@@ -48,13 +48,13 @@ leading to `/settings/admin`. The page shows counts at the top, then every accou
 
 | Web/PWA | Android | Legitimate differences |
 |---|---|---|
-| `/settings/admin` page and account-page entry | No impact | An operator tool for the server this repository deploys; the phone has no use for it. |
+| `/settings/admin` page, account-menu and account-page entries | No impact | An operator tool for the server this repository deploys; the phone has no use for it. |
 
 ## Edge cases and acceptance criteria
 
 - No `-admin` flag: nobody, including the owner, gets an answer (Go test).
 - Non-administrator, missing or unknown token: `not_found` or `unauthorized`;
-  the account page shows no entry (Go test; client hides the entry on any failure).
+  the account menu and page show no entry (Go test; client hides the entry on any failure).
 - An account with no device, an unconfirmed account and an old inactive account
   are counted in the right figures (Go test).
 - The response never contains an address or credential (Go test).

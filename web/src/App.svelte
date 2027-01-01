@@ -673,6 +673,7 @@
     accountMode = mode ?? 'signin';
     navigate({ name: 'account' });
   }}
+  onAdmin={() => navigate({ name: 'admin' })}
 />
 
 <main class="page">
