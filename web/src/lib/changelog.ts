@@ -18,6 +18,19 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: readonly ChangelogEntry[] = [
   {
+    date: '2027-01-01',
+    en: [
+      'On a computer, the menu at the top fits on a single line again.',
+      'Elektra and Iron Fist are now filed under wave 11 in the collection, and Elektra’s Sai no longer appears twice in the card list.',
+      'Security updates for the server and the build tools.',
+    ],
+    fr: [
+      'Sur ordinateur, le menu du haut tient de nouveau sur une seule ligne.',
+      'Elektra et Iron Fist sont désormais rangés dans la vague 11 de la collection, et le Saï d’Elektra n’apparaît plus en double dans la liste des cartes.',
+      'Mises à jour de sécurité du serveur et des outils de compilation.',
+    ],
+  },
+  {
     date: '2026-10-25',
     en: [
       'On short phone screens, the four-villain table keeps the counters and finish button visible while preserving touch-friendly controls.',

@@ -52,6 +52,7 @@
       {#each visible(TOP_BAR, hidden) as destination (destination.id)}
         <a
           href={hrefFor(destination.id)}
+          class:home={destination.id === 'home'}
           class:current={active === destination.id ||
             (destination.id === 'search' && active === 'card') ||
             (destination.id === 'decks' && active === 'deck')}
@@ -230,28 +231,18 @@
    * Wide enough for the destinations to sit on the bar itself, which is where
    * a pointer expects them. Below this the tab bar has them.
    *
-   * Measured, never guessed: with `flex-wrap: nowrap` the bar reports the width
-   * it actually needs. Nine French labels come to 912px, and with the brand,
-   * the account button, the settings button and the page padding the whole bar
-   * needs 1229px — 78.8rem. So 80rem, with a little room.
+   * Measured, never guessed, and on the worst case: French, signed out (the
+   * sign-in button is wider than the initial), and somebody who owns a Versus
+   * box, which makes thirteen labels. Versus is hidden for everybody else, so
+   * the default profile shows twelve and proves nothing.
    *
-   * **Now 85rem**, because History made it ten destinations. Measured the same
-   * way and not estimated: `scrollWidth` said 86.6rem and was wrong, because
-   * the items shrink. Narrowing a real page in an iframe until the header
-   * doubled put the wrap between 1320px and 1360px, so 85rem — 1360px — is the
-   * first width measured to hold one row.
+   * At the body size those thirteen need a 1635px window, and the page is
+   * never wider than 92rem (1472px): they wrapped to two rows on every screen
+   * there is. At --text-sm with --space-2 of padding they need 1387px, plus a
+   * scrollbar. So all thirteen from 90rem, and from 85rem to 90rem all but
+   * Home, which the brand beside them already is.
    *
-   * The worst case is ten and not nine: Versus is hidden for anybody who owns
-   * none of the boxes that print two main schemes, so a profile that owns one
-   * is what has to be measured. Measuring the default profile showed nine
-   * labels fitting comfortably and would have shipped a two-row header to
-   * everybody who owns Civil War.
-   *
-   * It was 56rem when there were eight shorter destinations. Adding Versus and
-   * lengthening Collection to "Ma collection" pushed it past what 56rem holds,
-   * and the bar wrapped to two rows: the header grew from 57px to 93px, which
-   * is the thing this breakpoint exists to prevent. Below it every destination
-   * is still reachable — four on the tab bar and the rest in the More sheet.
+   * Adding a destination or lengthening a label means measuring again.
    *
    * Kept in step with BottomNav and the body padding in app.css. The 56rem in
    * the two dialogs is a different question — sheet or centred dialog — and is
@@ -266,7 +257,7 @@
       display: flex;
       flex: 1;
       flex-wrap: wrap;
-      gap: var(--space-1);
+      gap: 2px;
       justify-content: flex-end;
       min-width: 0;
     }
@@ -275,9 +266,10 @@
       display: flex;
       align-items: center;
       min-height: var(--tap-min);
-      padding-inline: var(--space-3);
+      padding-inline: var(--space-2);
       border-radius: var(--radius-pill);
       color: var(--text-muted);
+      font-size: var(--text-sm);
       text-decoration: none;
       font-weight: var(--weight-medium);
       white-space: nowrap;
@@ -292,6 +284,12 @@
       background: var(--accent-soft);
       color: var(--accent);
       font-weight: var(--weight-semibold);
+    }
+  }
+
+  @media (min-width: 85rem) and (max-width: 89.99rem) {
+    nav a.home {
+      display: none;
     }
   }
 </style>

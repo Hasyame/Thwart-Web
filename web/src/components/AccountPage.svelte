@@ -2,6 +2,7 @@
   import type { Strings } from '../lib/i18n';
   import type { Locale } from '../lib/types';
   import { ApiError, type DeviceInfo, type Registration } from '../lib/sync/api';
+  import { checkAdmin, isAdmin } from '../lib/sync/admin.svelte';
   import * as api from '../lib/sync/api';
   import { session, signOut } from '../lib/sync/session.svelte';
   import SignInForm, { type FormMode } from './SignInForm.svelte';
@@ -19,32 +20,11 @@
 
   const { t, uiLocale, storageOk, initialMode = 'signin', onAdmin }: Props = $props();
 
-  /*
-   * Whether this account may read the administrator's overview.
-   *
-   * Asked of the server rather than decided here: only its -admin flag knows,
-   * and any refusal or failure simply leaves the entry out. Not a security
-   * boundary; the endpoint refuses on its own.
-   */
-  let isAdmin = $state(false);
+  // Only the server knows who is an administrator; see lib/sync/admin.
   $effect(() => {
-    const account = session.account;
-    isAdmin = false;
-    if (account === null || onAdmin === undefined) {
-      return;
+    if (onAdmin !== undefined) {
+      void checkAdmin(uiLocale);
     }
-    let cancelled = false;
-    void api
-      .adminOverview(account.token, uiLocale)
-      .then(() => {
-        if (!cancelled) {
-          isAdmin = true;
-        }
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
   });
 
   let form = $state<FormMode>('signin');
@@ -408,7 +388,7 @@
 
     <SyncPanel {t} {uiLocale} />
 
-    {#if isAdmin && onAdmin !== undefined}
+    {#if isAdmin() && onAdmin !== undefined}
       <div class="panel">
         <h2>{t.adminTitle}</h2>
         <div class="btn-row">
